@@ -1,5 +1,5 @@
 import { useState, useMemo } from "react";
-import type { Question } from "../types";
+// import type { Question } from "../types";
 import { questions as allQuestions } from "../data/questions";
 
 // تابع برای شافل کردن آرایه (Fisher-Yates)
