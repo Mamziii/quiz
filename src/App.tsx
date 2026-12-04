@@ -1,13 +1,7 @@
-import './App.css'
+import Quiz from "./components/Quiz";
 
 function App() {
-  
-
-  return (
-    <>
-      
-    </>
-  )
+  return <Quiz />;
 }
 
-export default App
+export default App;
