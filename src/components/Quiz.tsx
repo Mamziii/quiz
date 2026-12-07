@@ -1,18 +1,31 @@
 import { useState, useMemo } from "react";
 import { questions as allQuestions } from "../data/questions";
+import {
+  FiAward,
+  FiTarget,
+  FiThumbsUp,
+  FiBookOpen,
+  FiRefreshCw,
+  FiCheck,
+  FiX,
+  FiFlag,
+  FiArrowLeft,
+} from "react-icons/fi";
 
-// تابع برای شافل کردن آرایه (Fisher-Yates)
+//// Function to shuffle an array (Fisher-Yates)
 function shuffleArray<T>(array: T[]): T[] {
   const shuffled = [...array];
+
   for (let i = shuffled.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
     [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
   }
+
   return shuffled;
 }
 
 export default function Quiz() {
-  // سوالات رو یک بار در ابتدای رندر شافل می‌کنیم
+  // // Shuffle questions once at the initial render
   const questions = useMemo(() => shuffleArray(allQuestions), []);
 
   const [currentQuestion, setCurrentQuestion] = useState(0);
@@ -51,51 +64,59 @@ export default function Quiz() {
   const progress =
     ((currentQuestion + (isAnswered ? 1 : 0)) / questions.length) * 100;
 
-  // ==================== صفحه نتیجه ====================
+  // ==================== result page ====================
   if (showScore) {
     const percentage = Math.round((score / questions.length) * 100);
+
     let message = "";
-    let emoji = "";
+    let Icon = FiBookOpen;
 
     if (percentage >= 90) {
-      message = "عالی بودی! دانش فوق‌العاده‌ای داری 🔥";
-      emoji = "🏆";
+      message = "عالی بودی! دانش فوق‌العاده‌ای داری";
+      Icon = FiAward;
     } else if (percentage >= 70) {
-      message = "خیلی خوب بود! آفرین 👏";
-      emoji = "🎯";
+      message = "خیلی خوب بود! آفرین";
+      Icon = FiTarget;
     } else if (percentage >= 50) {
       message = "بد نبود، ولی می‌تونی بهتر باشی!";
-      emoji = "💪";
+      Icon = FiThumbsUp;
     } else {
       message = "نیاز به تمرین بیشتر داری. دوباره تلاش کن!";
-      emoji = "📚";
+      Icon = FiBookOpen;
     }
 
     return (
       <div className="min-h-screen bg-slate-950 flex items-center justify-center p-4">
         <div className="bg-slate-900 rounded-3xl shadow-2xl p-8 md:p-12 max-w-lg w-full text-center border border-slate-700">
-          <div className="text-6xl mb-6">{emoji}</div>
+          <div className="flex justify-center mb-6">
+            <Icon className="text-6xl text-indigo-400" />
+          </div>
+
           <h1 className="text-3xl md:text-4xl font-bold text-white mb-4">
             نتیجه نهایی
           </h1>
+
           <div className="text-6xl font-extrabold text-indigo-400 mb-2">
             {score} / {questions.length}
           </div>
+
           <p className="text-xl text-slate-400 mb-2">{percentage}٪</p>
+
           <p className="text-lg text-slate-300 mb-8">{message}</p>
 
           <button
             onClick={handleRestart}
-            className="w-full py-4 px-8 bg-indigo-600 hover:bg-indigo-500 text-white font-bold rounded-2xl text-lg transition-all duration-300 shadow-lg hover:shadow-indigo-500/25 hover:scale-[1.02] active:scale-[0.98]"
+            className="w-full py-4 px-8 bg-indigo-600 hover:bg-indigo-500 text-white font-bold rounded-2xl text-lg transition-all duration-300 shadow-lg hover:shadow-indigo-500/25 hover:scale-[1.02] active:scale-[0.98] flex items-center justify-center gap-2"
           >
-            شروع دوباره 🔄
+            شروع دوباره
+            <FiRefreshCw size={20} />
           </button>
         </div>
       </div>
     );
   }
 
-  // ==================== صفحه سوال ====================
+  // ==================== questions page ====================
   const currentQ = questions[currentQuestion];
 
   return (
@@ -107,8 +128,10 @@ export default function Quiz() {
             <span>
               سوال {currentQuestion + 1} از {questions.length}
             </span>
+
             <span>امتیاز: {score}</span>
           </div>
+
           <div className="w-full bg-slate-800 rounded-full h-3 overflow-hidden">
             <div
               className="h-full bg-indigo-500 rounded-full transition-all duration-500 ease-out"
@@ -151,13 +174,15 @@ export default function Quiz() {
               >
                 <span className="flex items-center justify-between">
                   <span>{answer.answerText}</span>
+
                   {isAnswered && answer.isCorrect && (
-                    <span className="text-emerald-400 text-xl">✓</span>
+                    <FiCheck className="text-emerald-400 text-xl" />
                   )}
+
                   {isAnswered &&
                     selectedAnswer === index &&
                     !answer.isCorrect && (
-                      <span className="text-rose-400 text-xl">✗</span>
+                      <FiX className="text-rose-400 text-xl" />
                     )}
                 </span>
               </button>
@@ -169,11 +194,19 @@ export default function Quiz() {
         {isAnswered && (
           <button
             onClick={handleNext}
-            className="w-full py-4 px-8 bg-indigo-600 hover:bg-indigo-500 text-white font-bold rounded-2xl text-lg transition-all duration-300 shadow-lg hover:shadow-indigo-500/25 hover:scale-[1.02] active:scale-[0.98] animate-fade-in"
+            className="w-full py-4 px-8 bg-indigo-600 hover:bg-indigo-500 text-white font-bold rounded-2xl text-lg transition-all duration-300 shadow-lg hover:shadow-indigo-500/25 hover:scale-[1.02] active:scale-[0.98] animate-fade-in flex items-center justify-center gap-2"
           >
-            {currentQuestion === questions.length - 1
-              ? "مشاهده نتیجه 🏁"
-              : "سوال بعدی ←"}
+            {currentQuestion === questions.length - 1 ? (
+              <>
+                مشاهده نتیجه
+                <FiFlag size={20} />
+              </>
+            ) : (
+              <>
+                سوال بعدی
+                <FiArrowLeft size={20} />
+              </>
+            )}
           </button>
         )}
       </div>
