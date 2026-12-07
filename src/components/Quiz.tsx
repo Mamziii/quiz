@@ -1,5 +1,5 @@
 import { useState, useMemo } from "react";
-// import type { Question } from "../types";
+import type { Question } from "../types";
 import { questions as allQuestions } from "../data/questions";
 
 // تابع برای شافل کردن آرایه (Fisher-Yates)
@@ -23,7 +23,7 @@ export default function Quiz() {
   const [isAnswered, setIsAnswered] = useState(false);
 
   const handleAnswerClick = (isCorrect: boolean, index: number) => {
-    if (isAnswered) return; // جلوگیری از کلیک دوباره
+    if (isAnswered) return;
 
     setSelectedAnswer(index);
     setIsAnswered(true);
@@ -46,12 +46,13 @@ export default function Quiz() {
   };
 
   const handleRestart = () => {
-    // برای ریست کامل، صفحه رو رفرش می‌کنیم تا سوالات دوباره شافل بشن
     window.location.reload();
   };
 
-  const progress = ((currentQuestion + (isAnswered ? 1 : 0)) / questions.length) * 100;
+  const progress =
+    ((currentQuestion + (isAnswered ? 1 : 0)) / questions.length) * 100;
 
+  // ==================== صفحه نتیجه ====================
   if (showScore) {
     const percentage = Math.round((score / questions.length) * 100);
     let message = "";
@@ -72,21 +73,21 @@ export default function Quiz() {
     }
 
     return (
-      <div className="min-h-screen bg-gradient-to-br from-indigo-900 via-purple-900 to-pink-800 flex items-center justify-center p-4">
-        <div className="bg-white/10 backdrop-blur-xl rounded-3xl shadow-2xl p-8 md:p-12 max-w-lg w-full text-center border border-white/20">
+      <div className="min-h-screen bg-slate-950 flex items-center justify-center p-4">
+        <div className="bg-slate-900 rounded-3xl shadow-2xl p-8 md:p-12 max-w-lg w-full text-center border border-slate-700">
           <div className="text-6xl mb-6">{emoji}</div>
           <h1 className="text-3xl md:text-4xl font-bold text-white mb-4">
             نتیجه نهایی
           </h1>
-          <div className="text-6xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-yellow-300 to-pink-400 mb-2">
+          <div className="text-6xl font-extrabold text-indigo-400 mb-2">
             {score} / {questions.length}
           </div>
-          <p className="text-xl text-white/80 mb-2">{percentage}٪</p>
-          <p className="text-lg text-white/90 mb-8">{message}</p>
+          <p className="text-xl text-slate-400 mb-2">{percentage}٪</p>
+          <p className="text-lg text-slate-300 mb-8">{message}</p>
 
           <button
             onClick={handleRestart}
-            className="w-full py-4 px-8 bg-gradient-to-r from-pink-500 to-violet-600 hover:from-pink-600 hover:to-violet-700 text-white font-bold rounded-2xl text-lg transition-all duration-300 shadow-lg hover:shadow-pink-500/30 hover:scale-[1.02] active:scale-[0.98]"
+            className="w-full py-4 px-8 bg-indigo-600 hover:bg-indigo-500 text-white font-bold rounded-2xl text-lg transition-all duration-300 shadow-lg hover:shadow-indigo-500/25 hover:scale-[1.02] active:scale-[0.98]"
           >
             شروع دوباره 🔄
           </button>
@@ -95,22 +96,23 @@ export default function Quiz() {
     );
   }
 
+  // ==================== صفحه سوال ====================
   const currentQ = questions[currentQuestion];
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-indigo-900 via-purple-900 to-pink-800 flex items-center justify-center p-4">
-      <div className="bg-white/10 backdrop-blur-xl rounded-3xl shadow-2xl p-6 md:p-10 max-w-2xl w-full border border-white/20">
+    <div className="min-h-screen bg-slate-950 flex items-center justify-center p-4">
+      <div className="bg-slate-900 rounded-3xl shadow-2xl p-6 md:p-10 max-w-2xl w-full border border-slate-700">
         {/* Progress Bar */}
         <div className="mb-8">
-          <div className="flex justify-between items-center mb-2 text-white/80 text-sm">
+          <div className="flex justify-between items-center mb-2 text-slate-400 text-sm">
             <span>
               سوال {currentQuestion + 1} از {questions.length}
             </span>
             <span>امتیاز: {score}</span>
           </div>
-          <div className="w-full bg-white/20 rounded-full h-3 overflow-hidden">
+          <div className="w-full bg-slate-800 rounded-full h-3 overflow-hidden">
             <div
-              className="h-full bg-gradient-to-r from-cyan-400 to-pink-500 rounded-full transition-all duration-500 ease-out"
+              className="h-full bg-indigo-500 rounded-full transition-all duration-500 ease-out"
               style={{ width: `${progress}%` }}
             />
           </div>
@@ -131,14 +133,14 @@ export default function Quiz() {
 
             if (!isAnswered) {
               buttonClass +=
-                "bg-white/10 border-white/20 text-white hover:bg-white/20 hover:border-white/40 hover:scale-[1.02] active:scale-[0.98]";
+                "bg-slate-800 border-slate-700 text-slate-200 hover:bg-slate-700 hover:border-slate-600 hover:scale-[1.02] active:scale-[0.98]";
             } else if (answer.isCorrect) {
               buttonClass +=
-                "bg-emerald-500/30 border-emerald-400 text-emerald-100";
+                "bg-emerald-900/50 border-emerald-500 text-emerald-300";
             } else if (selectedAnswer === index) {
-              buttonClass += "bg-rose-500/30 border-rose-400 text-rose-100";
+              buttonClass += "bg-rose-900/50 border-rose-500 text-rose-300";
             } else {
-              buttonClass += "bg-white/5 border-white/10 text-white/50";
+              buttonClass += "bg-slate-800/50 border-slate-800 text-slate-500";
             }
 
             return (
@@ -151,12 +153,12 @@ export default function Quiz() {
                 <span className="flex items-center justify-between">
                   <span>{answer.answerText}</span>
                   {isAnswered && answer.isCorrect && (
-                    <span className="text-emerald-300 text-xl">✓</span>
+                    <span className="text-emerald-400 text-xl">✓</span>
                   )}
                   {isAnswered &&
                     selectedAnswer === index &&
                     !answer.isCorrect && (
-                      <span className="text-rose-300 text-xl">✗</span>
+                      <span className="text-rose-400 text-xl">✗</span>
                     )}
                 </span>
               </button>
@@ -168,7 +170,7 @@ export default function Quiz() {
         {isAnswered && (
           <button
             onClick={handleNext}
-            className="w-full py-4 px-8 bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-600 hover:to-blue-700 text-white font-bold rounded-2xl text-lg transition-all duration-300 shadow-lg hover:shadow-cyan-500/30 hover:scale-[1.02] active:scale-[0.98] animate-fade-in"
+            className="w-full py-4 px-8 bg-indigo-600 hover:bg-indigo-500 text-white font-bold rounded-2xl text-lg transition-all duration-300 shadow-lg hover:shadow-indigo-500/25 hover:scale-[1.02] active:scale-[0.98] animate-fade-in"
           >
             {currentQuestion === questions.length - 1
               ? "مشاهده نتیجه 🏁"
